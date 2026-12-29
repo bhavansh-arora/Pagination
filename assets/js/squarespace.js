@@ -111,7 +111,7 @@
   var V = "v=" + Math.floor(Date.now() / 60000);
   // The site's own styles and scripts: versioned by content (tools/version_assets.py fills this in), so
   // browsers keep them between visits and only download a file again after it changes.
-  var HASH = {"assets/css/styles.css":"725735bc","assets/js/main.js":"263f2cec","assets/js/motion.js":"145fd986","assets/vendor/gsap.min.js":"2d26f4c0","assets/vendor/ScrollTrigger.min.js":"489bcf6d","assets/vendor/lenis.min.js":"3ae98b55","assets/css/squarespace.css":"df7db0d2"};
+  var HASH = {"assets/css/styles.css":"0b1accc5","assets/js/main.js":"263f2cec","assets/js/motion.js":"145fd986","assets/vendor/gsap.min.js":"2d26f4c0","assets/vendor/ScrollTrigger.min.js":"489bcf6d","assets/vendor/lenis.min.js":"3ae98b55","assets/css/squarespace.css":"df7db0d2"};
   function ver(p) { return HASH[p] ? "v=" + HASH[p] : V; }
   var d = document.documentElement;
   // The intro screen is for the first page of a visit only. (The pasted codes start it on every page load, so after
@@ -239,13 +239,15 @@
     var set = function (sel, fn) { var el = c.querySelector(sel); if (el) fn(el); };
     // (One inner line, like the site's other big titles, so its letters can rise as the page opens.)
     set("[data-post-title]", function (el) { el.innerHTML = "<span>" + esc(title) + "</span>"; el.setAttribute("aria-label", title); });
+    // The line above the title: the post's categories (e.g. "Weddings · Woodstock, Illinois"); the line below: its date.
+    var when = (function () { var t = art && art.querySelector("time[datetime]"); return t ? t.getAttribute("datetime") : (ld.datePublished || ""); })();
+    var date = when ? niceDate(new Date(when.length <= 10 ? when + "T12:00:00" : when)) : "";
     set("[data-post-meta]", function (el) {
-      var t = art && art.querySelector("time[datetime]"), when = t ? t.getAttribute("datetime") : (ld.datePublished || "");
-      var date = when ? niceDate(new Date(when.length <= 10 ? when + "T12:00:00" : when)) : "";
-      var cat = ((art && art.className.match(/\bcategory-([\w-]+)/)) || [])[1];
-      cat = cat ? cat.replace(/-/g, " ").replace(/\b\w/g, function (x) { return x.toUpperCase(); }) : "";
-      el.textContent = [cat, date].filter(Boolean).join(" · ");
+      var cats = (data && data.item && data.item.categories && data.item.categories.length) ? data.item.categories.slice() :
+        ((art && art.className.match(/\bcategory-[\w-]+/g)) || []).map(function (c) { return c.slice(9).replace(/-/g, " ").replace(/\b\w/g, function (x) { return x.toUpperCase(); }); });
+      el.textContent = cats.length ? cats.join(" · ") : "Blog";
     });
+    set("[data-post-date]", function (el) { if (date) el.textContent = date; else el.remove(); });
     set("[data-post-excerpt]", function (el) {
       var m = document.querySelector('meta[name="description"]'), ex = m ? m.getAttribute("content") : "";
       if (ex && ex.trim()) el.textContent = ex.trim(); else el.remove();
