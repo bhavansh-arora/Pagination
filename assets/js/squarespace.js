@@ -245,9 +245,12 @@
     set("[data-post-meta]", function (el) {
       var cats = (data && data.item && data.item.categories && data.item.categories.length) ? data.item.categories.slice() :
         ((art && art.className.match(/\bcategory-[\w-]+/g)) || []).map(function (c) { return c.slice(9).replace(/-/g, " ").replace(/\b\w/g, function (x) { return x.toUpperCase(); }); });
-      el.textContent = cats.length ? cats.join(" · ") : "Blog";
+      var kick = cats.length ? cats.join(" · ") : "Blog";
+      el.innerHTML = "<span>" + esc(kick) + "</span>"; el.setAttribute("aria-label", kick);
     });
     set("[data-post-date]", function (el) { if (date) el.textContent = date; else el.remove(); });
+    // (The line under the title rises letter by letter with the title, so screen readers get its words from here.)
+    set(".post-hero__by", function (el) { el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim().replace(/(\d{4})(?=\S)/, "$1 · ")); });
     set("[data-post-excerpt]", function (el) {
       var m = document.querySelector('meta[name="description"]'), ex = m ? m.getAttribute("content") : "";
       if (ex && ex.trim()) el.textContent = ex.trim(); else el.remove();
