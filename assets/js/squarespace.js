@@ -433,7 +433,20 @@
     return Promise.all(SCRIPTS.map(function (s) { return load(HOST + s + "?" + ver(s)); }));
   }).then(function () {
     // Re-measure scroll effects once photos have loaded (the window "load" event has already passed).
-    var refresh = function () { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); };
+    // Only when the page's height has actually changed, and never mid-scroll: a re-measure puts the scroll position
+    // back, which on an iPhone stops a flick dead (the page felt stuck each time a photo finished loading).
+    var lastH = document.documentElement.scrollHeight, lastScroll = 0, waiting = 0;
+    window.addEventListener("scroll", function () { lastScroll = Date.now(); }, { passive: true });
+    var refresh = function () {
+      if (waiting) return;
+      waiting = 1;
+      (function tryNow() {
+        if (Date.now() - lastScroll < 300) return setTimeout(tryNow, 300);
+        waiting = 0;
+        var h = document.documentElement.scrollHeight;
+        if (h !== lastH && window.ScrollTrigger) { lastH = h; window.ScrollTrigger.refresh(); }
+      })();
+    };
     root.querySelectorAll("img").forEach(function (img) { if (!img.complete) img.addEventListener("load", refresh, { once: true }); });
     setTimeout(refresh, 1200);
     // Blog: each block of the post animates in as soon as any of it reaches the screen (the site's usual rule waits
