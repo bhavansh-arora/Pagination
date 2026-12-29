@@ -146,29 +146,16 @@
     return $$(".tc > span", title);
   }
 
-  // The same masked rise, a whole word at a time (each word in its own mask).
-  function splitWords(title) {
-    if (!title) return [];
-    if (!title.getAttribute("data-split")) {
-      title.setAttribute("data-split", "1");
-      Array.prototype.forEach.call(title.children, function (line) {
-        line.innerHTML = line.textContent.split(/(\s+)/).map(function (w) {
-          return (!w || /^\s+$/.test(w)) ? w : '<span class="tw" aria-hidden="true"><span class="tc"><span>' + w.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span></span></span>";
-        }).join("");
-      });
-    }
-    return $$(".tc > span", title);
-  }
-
   // Any other big title marked data-chars rises letter by letter as the page opens.
   function charsIntro() {
     $$("[data-chars]").forEach(function (el) {
       if (el.closest("[data-ty-hero], [data-ascend]")) return;
-      // A blog post's header (categories, title, date line): word by word rather than letter by letter (far fewer
-      // pieces for a phone to draw, so it glides), every line in the same short time whatever its length, so the
-      // three rise together and finish together, even with a long title.
+      // A blog post's header (categories, title, date line): each line fades in while rising a little, all three
+      // together, the same way the post's text does further down. Nothing is cut by a mask mid-way, and it's light
+      // enough for any phone.
       if (el.closest(".post-hero")) {
-        gsap.fromTo(splitWords(el), { yPercent: 110 }, { yPercent: 0, duration: 0.85, stagger: { amount: 0.3 }, ease: "power3.out", delay: 0.2, force3D: true });
+        el.style.animation = "none";  // (the CSS safety net isn't needed once the fade runs)
+        gsap.fromTo(el, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power2.out", delay: 0.15, clearProps: "transform" });
         return;
       }
       gsap.fromTo(splitChars(el), { yPercent: 118, rotate: 7 }, { yPercent: 0, rotate: 0, duration: 1.2, stagger: 0.03, ease: "expo.out", delay: 0.2 });
