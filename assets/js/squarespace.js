@@ -278,6 +278,18 @@
         if (!img.getAttribute("alt")) img.setAttribute("alt", "");
       });
       el.querySelectorAll("noscript").forEach(function (n) { n.remove(); });
+      // The post's text and photos animate in like the rest of the site: text fades up, photos open out, as each one
+      // scrolls into view. (A post laid out as a story, or Squarespace's own blocks.)
+      var story = el.querySelector(".post-story");
+      if (story) {
+        story.querySelectorAll(":scope > h2, :scope > p, :scope > ul, .story-intro > p, .story-quote, .story-cta").forEach(function (x) { x.classList.add("reveal"); });
+        story.querySelectorAll("figure").forEach(function (f) { f.classList.add("reveal-img"); });
+      } else {
+        el.querySelectorAll(".sqs-block").forEach(function (blk) {
+          if (blk.querySelector(".sqs-block")) return;
+          blk.classList.add(blk.querySelector("img, iframe, video") ? "reveal-img" : "reveal");
+        });
+      }
       var words = (el.textContent.match(/\S+/g) || []).length;
       set("[data-post-minutes]", function (m) { m.textContent = Math.max(1, Math.round(words / 220)) + " min read"; });
     });
