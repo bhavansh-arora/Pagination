@@ -149,7 +149,12 @@
   function charsIntro() {
     $$("[data-chars]").forEach(function (el) {
       if (el.closest("[data-ty-hero], [data-ascend]")) return;
-      gsap.fromTo(splitChars(el), { yPercent: 118, rotate: 7 }, { yPercent: 0, rotate: 0, duration: 1.2, stagger: 0.03, ease: "expo.out", delay: 0.2 });
+      // A blog post's header (categories, title, date line): every line takes the same short time whatever its
+      // length, so the three rise together and finish together, even with a long title.
+      var post = el.closest(".post-hero");
+      gsap.fromTo(splitChars(el), { yPercent: 118, rotate: 7 }, post
+        ? { yPercent: 0, rotate: 0, duration: 0.9, stagger: { amount: 0.4 }, ease: "expo.out", delay: 0.2 }
+        : { yPercent: 0, rotate: 0, duration: 1.2, stagger: 0.03, ease: "expo.out", delay: 0.2 });
     });
   }
 
