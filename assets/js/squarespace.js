@@ -436,6 +436,15 @@
     var refresh = function () { if (window.ScrollTrigger) window.ScrollTrigger.refresh(); };
     root.querySelectorAll("img").forEach(function (img) { if (!img.complete) img.addEventListener("load", refresh, { once: true }); });
     setTimeout(refresh, 1200);
+    // Blog: each block of the post animates in as soon as any of it reaches the screen (the site's usual rule waits
+    // until it is a little way up, which on a phone left the lines just under the cover blank until a scroll).
+    // Whatever is already on screen when the post opens animates in straight away.
+    if (BLOG && "IntersectionObserver" in window) {
+      var postIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); postIo.unobserve(en.target); } });
+      }, { rootMargin: "0px 0px 40px 0px", threshold: 0 });
+      root.querySelectorAll("main .reveal, main .reveal-img").forEach(function (el) { if (!el.classList.contains("is-in")) postIo.observe(el); });
+    }
   }).catch(function () {
     d.classList.remove("is-loading", "is-entering");
     if (BLOG) { d.classList.remove("drx-blog", "drx-booting"); root.remove(); if (hideSq) hideSq.remove(); unpark(); return; }
