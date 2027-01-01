@@ -209,6 +209,14 @@ html.drx-blog.is-leaving .curtain__mark { transition-delay: 0.62s; }
 .drx .post-body--sq .post-story .story-quote { max-width: 760px; margin-top: clamp(56px, 7vw, 104px) !important; padding: 0 !important; border: 0 !important; text-align: center; font-family: var(--serif) !important; font-style: italic; font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.1rem) !important; line-height: 1.35 !important; color: var(--ink) !important; }
 .drx .post-body--sq .post-story .story-quote p { max-width: none; font-family: inherit !important; font-size: inherit !important; font-style: italic; line-height: inherit !important; color: inherit; }
 .drx .post-body--sq .post-story .story-quote cite { display: block; margin-top: 16px; font-family: var(--mono) !important; font-style: normal; font-size: 0.72rem !important; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+/* Text that follows photos gets the same breathing room as photos that follow text */
+.drx .post-body--sq .post-story .story-grid + p, .drx .post-body--sq .post-story .story-photo + p, .drx .post-body--sq .post-story .story-gallery + * { margin-top: clamp(28px, 3.4vw, 44px) !important; }
+/* A gallery of photos, 3 across (2 on phones), each keeping its own shape */
+.drx .post-body--sq .post-story .story-gallery { columns: 3; column-gap: clamp(8px, 1vw, 12px); margin-top: clamp(40px, 5vw, 72px) !important; }
+.drx .post-body--sq .post-story .story-gallery .story-photo { break-inside: avoid; margin: 0 0 clamp(8px, 1vw, 12px) !important; }
+@media (max-width: 699px) { .drx .post-body--sq .post-story .story-gallery { columns: 2; } }
+.drx .post-body--sq .post-story .story-vendors a { color: var(--fg); text-decoration: underline; text-decoration-color: rgba(165, 185, 147, 0.6); text-underline-offset: 3px; }
+.drx .post-body--sq .post-story .story-vendors a:hover { color: #a5b993; }
 .drx .post-body--sq .post-story .story-vendors { list-style: none !important; padding: 0 !important; text-align: center; }
 .drx .post-body--sq .post-story .story-vendors li + li { margin-top: 0.35em; }
 .drx .post-body--sq .post-story .story-vendors b { color: var(--muted); font-weight: 500; }
